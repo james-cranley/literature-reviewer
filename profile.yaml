@@ -1,0 +1,47 @@
+orcid: 0000-0002-0408-5801
+interests:
+  - single-cell and spatial multiomics
+  - rare and common genetics in cardiovascular disease and physiology
+  - cellular basis of electrophysiology and arrhythmias
+  - cell atlases
+  - novel methods to study cellular electrophysiology e.g. optical or micro-electrodes
+  - the use of AI to accelerate research
+days: 14
+date_type: "created"
+email: "james.cranley@doctors.org.uk"
+journals:
+  - {"name": "Nature", "issn": "0028-0836"}
+  - {"name": "Science", "issn": "0036-8075"}
+  - {"name": "Cell", "issn": "0092-8674"}
+  - {"name": "New England Journal of Medicine", "issn": "0028-4793"}
+  - {"name": "The Lancet", "issn": "0140-6736"}
+  - {"name": "Nature Medicine", "issn": "1078-8956"}
+  - {"name": "Nature Genetics", "issn": "1061-4036"}
+  - {"name": "Nature Biotechnology", "issn": "1087-0156"}
+  - {"name": "Nature Cardiovascular Research", "issn": "2731-0590"}
+  - {"name": "Nature Cell Biology", "issn": "1465-7392"}
+  - {"name": "Nature Communications", "issn": "2041-1723"}
+  - {"name": "Science Translational Medicine", "issn": "1946-6234"}
+  - {"name": "Science Advances", "issn": "2375-2548"}
+  - {"name": "Proceedings of the National Academy of Sciences", "issn": "0027-8424"}
+  - {"name": "Cell Genomics", "issn": "2666-979X"}
+  - {"name": "JCI Insight", "issn": "2379-3708"}
+  - {"name": "Circulation", "issn": "0009-7322"}
+  - {"name": "Circulation Research", "issn": "0009-7330"}
+  - {"name": "Circulation: Arrhythmia and Electrophysiology", "issn": "1941-3149"}
+  - {"name": "Circulation: Genomic and Precision Medicine", "issn": "2574-8300"}
+  - {"name": "Journal of the American Heart Association", "issn": "2047-9980"}
+  - {"name": "European Heart Journal", "issn": "0195-668X"}
+  - {"name": "Cardiovascular Research", "issn": "0008-6363"}
+  - {"name": "Journal of the American College of Cardiology", "issn": "0735-1097"}
+  - {"name": "JACC: Clinical Electrophysiology", "issn": "2405-500X"}
+  - {"name": "JACC: Basic to Translational Science", "issn": "2452-302X"}
+  - {"name": "Heart Rhythm", "issn": "1547-5271"}
+  - {"name": "EP Europace", "issn": "1099-5129"}
+  - {"name": "Journal of Cardiovascular Electrophysiology", "issn": "1045-3873"}
+  - {"name": "Pacing and Clinical Electrophysiology", "issn": "0147-8389"}
+  - {"name": "Heart", "issn": "1355-6037"}
+  - {"name": "Journal of Molecular and Cellular Cardiology", "issn": "0022-2828"}
+preprints:
+  - biorxiv
+  - medrxiv
