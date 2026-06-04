@@ -4,7 +4,7 @@ A Claude Code skill that turns a directory of scientific PDFs into a grounded, h
 
 ## What it does
 
-Given a directory of PDFs and a `profile.yaml`, it produces:
+Given a directory of PDFs and a `config.yaml` (which points at your profile), it produces:
 
 - `notes/<slug>.md` — one per PDF, with TL;DR, page-referenced key findings, paper-type-appropriate critical appraisal, and three-axis relevance scoring (direct topical / methodological / cross-pollination).
 - `summary.md` — 3–5-theme synthesis with cross-paper threads, a ranked overview table, gap analysis, and (where genuinely relevant) cross-references to the researcher's own ORCID-listed publications.
@@ -17,7 +17,7 @@ The skill is opinionated about three things: every claim must trace to a quoted 
 ```
 .
 ├── README.md                                  this file
-├── profile.yaml                               your ORCID + interests
+├── config.yaml                                points at your profile.md
 ├── pdfs/                                      drop PDFs here; outputs land alongside
 │   ├── <paper>.pdf
 │   ├── notes/<slug>.md                        per-paper notes (created by the skill)
@@ -27,41 +27,26 @@ The skill is opinionated about three things: every claim must trace to a quoted 
     └── skills/literature-reviewer/SKILL.md    the skill specification
 ```
 
-## Profile
+## Config
 
-`profile.yaml` is read in this order: the PDF directory, its parent, then the current working directory.
+`config.yaml` is read in this order: the PDF directory, its parent, then the current working directory. It does **not** hold profile values directly — it points at a single-source-of-truth `profile.md` (a markdown file with a YAML frontmatter) elsewhere on disk and maps the keys the skill needs onto dotted paths into that frontmatter.
 
-**Required**: `interests` (list of strings).
-**Recommended**: `orcid` — enables a best-effort fetch of your publication list via the public ORCID API so the synthesis can cite your own work where genuinely relevant. Missing ORCID, fetch failure, or empty record are all non-blocking.
-**Other top-level keys are ignored** — the same `profile.yaml` may be shared with companion skills (e.g. `research-scout`) that use additional fields like `email`, `days`, `date_type`, `journals`, `preprints`. The literature-reviewer reads only `orcid` and `interests` and leaves the rest alone without comment.
-
-Minimal:
+Shape:
 
 ```yaml
-orcid: 0000-0000-0000-0000
-interests:
-  - your first research interest
-  - your second
-  - your third
+profile_source:
+  path: ~/GitHub/dotfiles/profile/profile.md
+  fields:
+    interests: research_interests
+    orcid: identifiers.orcid
 ```
 
-Shared with other skills (extra keys ignored by this skill):
+- `profile_source.path` — path to a `.md` file with YAML frontmatter. `~` expands to `$HOME`.
+- `profile_source.fields` — maps each skill input (left) to a dotted path into the profile frontmatter (right). The skill consumes exactly two inputs:
+  - `interests` (list of strings) — **required**.
+  - `orcid` (string) — optional; if omitted from `fields:`, the ORCID self-publication fetch is skipped silently.
 
-```yaml
-orcid: 0000-0000-0000-0000
-interests:
-  - your first research interest
-  - your second
-email: you@example.org
-days: 14
-date_type: created
-journals:
-  - {name: "Nature", issn: "0028-0836"}
-  - {name: "Science", issn: "0036-8075"}
-preprints:
-  - biorxiv
-  - medrxiv
-```
+The skill fails loudly (no fallbacks, no silent skips) if `config.yaml` is missing, `profile_source.path` does not exist, the profile's YAML frontmatter cannot be parsed, or any dotted path declared in `fields:` does not resolve in the frontmatter. ORCID API failure during the fetch step itself (network error, empty record) is still non-blocking — that's external lookup, not config.
 
 ## Filename annotations (optional but useful)
 
@@ -90,7 +75,7 @@ Or pass a specific directory:
 /literature-reviewer path/to/some-other-pdfs
 ```
 
-If `path/to/some-other-pdfs` contains a `profile.yaml` it will be used; otherwise the one in the repo root is used.
+If `path/to/some-other-pdfs` contains a `config.yaml` it will be used; otherwise the one in the repo root is used.
 
 ## Dependencies
 

@@ -1,6 +1,6 @@
 ---
 name: literature-reviewer
-description: Review a directory of scientific PDFs, extract key findings with grounded quotes, cross-reference against the user's research interests in profile.yaml, and produce a thematic summary.md (plus summary.pdf via pandoc) inside the PDF directory. Use when the user wants to appraise or synthesize a collection of papers.
+description: Review a directory of scientific PDFs, extract key findings with grounded quotes, cross-reference against the user's research interests (resolved via config.yaml → profile.md), and produce a thematic summary.md (plus summary.pdf via pandoc) inside the PDF directory. Use when the user wants to appraise or synthesize a collection of papers.
 ---
 
 # literature-reviewer
@@ -10,7 +10,29 @@ You are running a literature review skill for a working scientist. Assume techni
 ## Inputs
 
 1. **PDF directory** — passed as the skill argument. If none, default to `./pdfs` relative to the current working directory. If neither exists, ask the user.
-2. **Profile** — `profile.yaml` containing **at minimum** the user's `interests` (list of strings). `orcid` is strongly recommended but optional — if absent, skip Step 2 (ORCID self-publication fetch) without error. Any other top-level keys (e.g. `email`, `days`, `date_type`, `journals`, `preprints`) MUST be tolerated and silently ignored — the same profile file may be shared with other skills (research-scout etc.) and the literature-reviewer should not complain about, warn about, or ask the user about fields it does not recognise. Look in: PDF directory, parent of PDF directory, current working directory (in that order). If no profile is found anywhere, ask the user. If a profile is found but `interests` is missing or empty, ask the user to add it.
+2. **Config** — `config.yaml` containing a `profile_source` block that points at a single-source-of-truth profile markdown file with YAML frontmatter. Shape:
+
+   ```yaml
+   profile_source:
+     path: ~/GitHub/dotfiles/profile/profile.md
+     fields:
+       interests: research_interests
+       orcid: identifiers.orcid
+   ```
+
+   - `profile_source.path` — path to a `.md` file whose YAML frontmatter holds the user's profile. `~` is expanded to `$HOME`.
+   - `profile_source.fields` — maps each skill input name (left) to a dotted path into the profile frontmatter (right). The skill consumes two inputs: `interests` (list of strings) and `orcid` (string). `interests` is required; `orcid` is optional in the config — if the `orcid:` line is omitted from `fields:`, Step 2 (ORCID self-publication fetch) is skipped silently.
+
+   Look for `config.yaml` in: PDF directory, parent of PDF directory, current working directory (in that order). If none is found, ask the user.
+
+   **Fail loudly** (clear error, halt the skill) if any of the following:
+   - `config.yaml` is not found in any of the three locations.
+   - `profile_source` or `profile_source.path` is missing from `config.yaml`.
+   - `interests` is not declared in `profile_source.fields`.
+   - The file at `profile_source.path` does not exist, or its YAML frontmatter is absent / unparseable.
+   - Any field declared in `profile_source.fields` does not resolve in the frontmatter (i.e. the dotted path is missing), or `interests` resolves to an empty list.
+
+   ORCID API failure during Step 2 (network error, empty record) remains non-blocking — that's an external-lookup failure, not a config error.
 
 ## Outputs (all inside the PDF directory)
 
@@ -23,7 +45,10 @@ You are running a literature review skill for a working scientist. Assume techni
 ### Step 1 — Set up
 
 - Resolve PDF directory; list PDFs.
-- Read `profile.yaml`; extract `orcid` and `interests`. Ignore every other top-level key without comment.
+- Locate `config.yaml` (search order: PDF directory, parent, cwd). Fail loud if not found.
+- Parse `config.yaml`; read `profile_source.path` (expand `~`) and `profile_source.fields`.
+- Read the profile file. Extract its YAML frontmatter — the text between the first `---` line and the next `---` line — and parse it as YAML.
+- For each `<skill_input>: <dotted.path>` entry in `profile_source.fields`, resolve the dotted path against the parsed frontmatter and bind the value to the named skill input. Use the fail-loud rules in Inputs §2 — do not paper over missing keys.
 - Create `notes/` inside the PDF directory if absent.
 
 ### Step 2 — Fetch ORCID self-publications (light, optional)
@@ -146,6 +171,9 @@ If all fail, report cleanly — don't error the whole skill. Suggest install pat
 
   ```yaml
   # in the YAML header
+  colorlinks: true
+  urlcolor: blue
+  linkcolor: blue
   header-includes:
     - \usepackage{tabularx}
     - \usepackage{booktabs}
@@ -165,7 +193,14 @@ If all fail, report cleanly — don't error the whole skill. Suggest install pat
 
   \normalsize
   ```
-- **PDF font.** Default LM Roman is missing several unicode glyphs (α, ₂, ≥). Build with `-V mainfont="Helvetica" -V monofont="Menlo"` on macOS, or any other XeLaTeX-compatible system font with full unicode coverage.
+- **Hyperlinks.** Every paper-name cell in the ranked overview table must be a clickable `\href{<verified DOI URL>}{...}` when a verified DOI exists. The YAML header MUST set `colorlinks: true`, `urlcolor: blue`, `linkcolor: blue` so links render in classic blue rather than LaTeX's default boxed style. The `urlcolor: blue` and `linkcolor: blue` values resolve to LaTeX's named `blue` (RGB 0,0,255) — the classic web-blue look.
+- **Judicious bold in synthesis prose.** In `summary.md`, use `**bold**` sparingly to make the document skimmable for a busy scientist. Bold:
+  - the headline claim of each theme (typically the first sentence's verb-phrase or the punchline conclusion),
+  - effect-size numbers and P values that drive a clinical or statistical conclusion (`**+4.5 mm (P<0.001)**`),
+  - the small set of gene/locus/cell-state names that the synthesis hinges on (`**BNC2**`, `**MCF2L**`, `**ACKR1+ ECs**`),
+  - any genuinely counterintuitive or surprising finding worth flagging (`**FMCs — not the more dramatic fibrochondrocytes — carry the strongest CAD signal**`).
+  Do NOT bold for emphasis on every paragraph, do NOT bold whole sentences except where a single short conclusion deserves it, and do NOT bold inside quoted material. Aim for roughly one bolded fragment per 80–120 words of synthesis.
+- **PDF font.** Default LM Roman is missing several unicode glyphs (α, ₂, ≥). Build with `-V mainfont="Helvetica" -V monofont="Menlo"` on macOS, or any other XeLaTeX-compatible system font with full unicode coverage. Helvetica lacks some arrow glyphs (e.g. `→`, U+2192) — render them as plain ASCII (`to`, `->`) or via a math-mode `$\rightarrow$` if needed in the prose.
 
 ## PDF reading fallback
 

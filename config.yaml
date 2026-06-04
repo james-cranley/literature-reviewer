@@ -1,0 +1,5 @@
+profile_source:
+  path: ~/GitHub/dotfiles/profile/profile.md
+  fields:
+    interests: research_interests
+    orcid: identifiers.orcid
